@@ -661,6 +661,22 @@ def test_probe_public_origin_connect_error_is_value_free():
     assert "https://" not in result.detail
 
 
+def test_doctor_live_with_webrouter_reports_keyless_search_as_unverified(tmp_path):
+    env = _live_env(DATABASE_URL=f"sqlite:///{tmp_path / 'webrouter.db'}")
+    del env["EXA_API_KEY"]
+    env["SEARCH_PROVIDER"] = "webrouter"
+    report = run_doctor(
+        DoctorMode.LIVE_READY,
+        environ=env,
+        env_files=(),
+        probes=_offline_network_probes(origin_status=CheckStatus.PASS),
+    )
+    checks = {check.name: check for check in report.checks}
+    assert checks["SEARCH_PROVIDER"].status is CheckStatus.UNVERIFIED
+    assert "EXA_API_KEY" not in checks
+    assert report.ok
+
+
 def test_doctor_live_without_exa_reports_search_disabled(tmp_path):
     env = _live_env(DATABASE_URL=f"sqlite:///{tmp_path / 'no-exa.db'}")
     del env["EXA_API_KEY"]

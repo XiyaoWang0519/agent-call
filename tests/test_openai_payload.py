@@ -74,6 +74,14 @@ def test_no_exa_omits_search_tool_and_search_instructions(settings, packet, key)
     assert "ask_agent" in {tool.name for tool in backend.tools}
 
 
+def test_webrouter_enables_search_tool_without_an_exa_key(settings, packet):
+    settings.exa_api_key = None
+    settings.search_provider = "webrouter"
+    backend = bridge_for(settings).build_accept_payload(packet).session.delegation.responses
+    assert "search_web" in {tool.name for tool in backend.tools}
+    assert "Use search_web" in backend.instructions
+
+
 def test_optional_owner_and_hold_tools(settings, packet):
     settings.ask_agent_enabled = settings.hold_detection_enabled = True
     backend = bridge_for(settings).build_accept_payload(packet).session.delegation.responses

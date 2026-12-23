@@ -64,6 +64,7 @@ from app.records import (
 )
 from app.settings import Settings
 from app.twilio_bridge import ParticipantInfo, TwilioBridge
+from app.webrouter_search import WebRouterSearchClient
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +169,7 @@ class CallService:
         *,
         twilio: TwilioBridge | None = None,
         openai: AsyncOpenAI | None = None,
-        exa: ExaSearchClient | None = None,
+        exa: ExaSearchClient | WebRouterSearchClient | None = None,
         live: LiveBridge | None = None,
         finalizer: Finalizer | None = None,
     ):
@@ -177,7 +178,13 @@ class CallService:
         self._owns_openai_client = openai is None
         self.openai = openai if openai is not None else create_openai_client(settings)
         self._owns_exa_client = exa is None
-        self.exa = exa if exa is not None else ExaSearchClient(settings)
+        self.exa: ExaSearchClient | WebRouterSearchClient
+        if exa is not None:
+            self.exa = exa
+        elif settings.search_provider == "webrouter":
+            self.exa = WebRouterSearchClient(settings)
+        else:
+            self.exa = ExaSearchClient(settings)
         self.twilio = twilio or TwilioBridge(settings)
         self._activity = CallActivityTracker(
             self.db,
@@ -1999,7 +2006,7 @@ class CallService:
             result = await self.exa.search(request.query)
             output = result.output
             logger.info(
-                "Exa search completed call_id=%s request_id=%s search_type=%s "
+                "Web search completed call_id=%s request_id=%s search_type=%s "
                 "results=%s output_bytes=%s cost_dollars=%s",
                 call_id,
                 result.request_id,
@@ -2008,12 +2015,13 @@ class CallService:
                 result.output_bytes,
                 result.cost_dollars,
             )
-            await self.db.record_exa_search(call_id, cost_dollars=result.cost_dollars or 0.0)
+            if self.settings.search_provider == "exa":
+                await self.db.record_exa_search(call_id, cost_dollars=result.cost_dollars or 0.0)
         except ExaSearchError as exc:
-            logger.warning("Exa search failed call_id=%s code=%s", call_id, exc.code)
+            logger.warning("Web search failed call_id=%s code=%s", call_id, exc.code)
             output = {"ok": False, "error": exc.code}
         except Exception:
-            logger.exception("unexpected Exa search failure call_id=%s", call_id)
+            logger.exception("unexpected web search failure call_id=%s", call_id)
             output = {"ok": False, "error": "search_unavailable"}
         finally:
             self._activity.inflight_tools.discard(call_id)

@@ -24,7 +24,7 @@ Developed with Codex, Agent Call uses OpenAI GPT-Live SIP (`gpt-live-1`) with a 
 | Public HTTPS address | No | A tunnel to your computer, or a hosted instance; used by webhooks and browser clients |
 | ChatGPT Work or Claude web access with custom connectors | No | Required to use that chat interface; availability depends on account/workspace settings |
 
-**Optional:** an [Exa](https://exa.ai) key enables in-call web search. Without it, the service runs with search disabled. Docker Compose is an alternative for local evaluation; Fly.io is an optional hosting provider. SQLite is included—no separate database service is needed. A managed Agent Call account is not required.
+**Optional:** an [Exa](https://exa.ai) key enables in-call web search. Without it, the service runs with search disabled, unless you set `SEARCH_PROVIDER=webrouter` to use keyless search. Docker Compose is an alternative for local evaluation; Fly.io is an optional hosting provider. SQLite is included—no separate database service is needed. A managed Agent Call account is not required.
 
 OpenAI API usage and Twilio calls are billed through your own accounts, separately from any chat subscription.
 

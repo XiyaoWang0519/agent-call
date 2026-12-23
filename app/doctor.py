@@ -294,7 +294,9 @@ def _check_live_ready(
     openai_probe = probes.openai or probe_openai
     _record_probe(report, "OPENAI_API", openai_probe(openai_key))
     exa_key = settings.exa_api_key.get_secret_value() if settings.exa_api_key else ""
-    if exa_key.strip():
+    if settings.search_provider == "webrouter":
+        _record_probe(report, "SEARCH_PROVIDER", probe_webrouter_unverified())
+    elif exa_key.strip():
         exa_probe = probes.exa or probe_exa_unverified
         _record_probe(report, "EXA_API_KEY", exa_probe(exa_key))
     else:
@@ -491,6 +493,13 @@ def probe_openai(api_key: str, *, transport: httpx.BaseTransport | None = None) 
     if response.status_code >= 400:
         return ProbeResult(CheckStatus.FAIL, "api metadata unavailable")
     return ProbeResult(CheckStatus.PASS, "api metadata reachable")
+
+
+def probe_webrouter_unverified() -> ProbeResult:
+    return ProbeResult(
+        CheckStatus.UNVERIFIED,
+        "webrouter selected; no key needed, connectivity not checked",
+    )
 
 
 def probe_exa_unverified(_api_key: str) -> ProbeResult:

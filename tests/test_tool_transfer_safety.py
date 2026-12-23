@@ -64,6 +64,20 @@ async def test_search_web_returns_compact_evidence_and_records_latency(service, 
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(("provider", "counted"), [("exa", 1), ("webrouter", 0)])
+async def test_search_web_counts_only_exa_searches_as_exa_usage(service, packet, provider, counted):
+    service.settings.search_provider = provider
+    call_id = await seed_call(service.db, packet, state=CallState.ACTIVE)
+    await service.handle_live_event(
+        call_id,
+        _tool_event("tool_search", "search_web", '{"query":"current opening hours"}'),
+    )
+    await wait_background()
+    assert service.live.tool_results[-1][2] == service.exa.result.output
+    assert (await service.db.get_call(call_id))["exa_search_count"] == counted
+
+
+@pytest.mark.asyncio
 async def test_search_web_failure_continues_call_with_safe_error(service, packet):
     call_id = await seed_call(service.db, packet, state=CallState.ACTIVE)
     service.exa.error = ExaSearchError("search_rate_limited")
