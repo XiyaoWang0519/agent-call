@@ -130,6 +130,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_webhook_secret: SecretStr | None = None
     openai_project_id: str | None = None
+    search_provider: Literal["exa", "webrouter"] = "exa"
     exa_api_key: SecretStr | None = None
     exa_search_timeout_seconds: float = Field(default=3.0, gt=0, le=10)
     twilio_account_sid: str | None = None
@@ -197,6 +198,10 @@ class Settings(BaseSettings):
     extractor_input_price_per_1m: float = Field(default=0.75, ge=0)
     extractor_output_price_per_1m: float = Field(default=4.50, ge=0)
     twilio_voice_price_per_minute: float = Field(default=0.014, ge=0)
+
+    @property
+    def web_search_enabled(self) -> bool:
+        return self.search_provider == "webrouter" or not _is_blank_value(self.exa_api_key)
 
     @field_validator("allowed_country_codes", mode="before")
     @classmethod

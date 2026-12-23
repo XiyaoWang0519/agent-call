@@ -43,6 +43,7 @@ dependencies = [
     "twilio>=9.11.0",
     "uvicorn>=0.52.3",
     "websockets>=17.0.1",
+    "webrouter==0.19.0",
 ]
 
 [project.scripts]

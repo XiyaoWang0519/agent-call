@@ -68,6 +68,7 @@ During a live call, `wait_for_call_event` is the canonical monitoring loop; once
 | [OpenAI GPT-Live SIP](https://developers.openai.com/api/docs/guides/voice-sip?api=live) | Voice agent, accept, sideband control |
 | [Twilio](https://www.twilio.com) | Conference, callee dial, answering-machine detection |
 | [Exa](https://exa.ai) | Optional in-call public-web search |
+| [WebRouter](https://github.com/Nimbleway/webrouter) | Optional keyless alternative to Exa |
 | [FastAPI](https://fastapi.tiangolo.com) + FastMCP | HTTP surface and MCP tools |
 | [Fly.io](https://fly.io) | Optional one-instance web host, volume-backed SQLite |
 | [Astral](https://astral.sh) uv / Ruff | Package lock and lint |

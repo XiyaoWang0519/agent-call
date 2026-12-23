@@ -36,7 +36,7 @@ class ExaSearchResult:
     cost_dollars: float | None
 
 
-def _serialized_size(value: dict[str, Any]) -> int:
+def serialized_size(value: dict[str, Any]) -> int:
     # LiveBridge currently uses json.dumps with these defaults for function output.
     return len(json.dumps(value).encode("utf-8"))
 
@@ -50,7 +50,7 @@ def _bounded_string(value: object, limit: int) -> str | None:
     return stripped if len(stripped) <= limit else stripped[:limit].rstrip()
 
 
-def _normalize_result(raw: object) -> dict[str, Any] | None:
+def normalize_result(raw: object) -> dict[str, Any] | None:
     if not isinstance(raw, dict):
         return None
     url = _bounded_string(raw.get("url"), 2048)
@@ -82,7 +82,7 @@ def _normalize_result(raw: object) -> dict[str, Any] | None:
     return result
 
 
-def _trim_at_word(value: str, limit: int) -> str:
+def trim_at_word(value: str, limit: int) -> str:
     if len(value) <= limit:
         return value
     candidate = value[:limit].rstrip()
@@ -91,9 +91,9 @@ def _trim_at_word(value: str, limit: int) -> str:
     return f"{candidate}…" if candidate else ""
 
 
-def _fit_tool_output(results: list[dict[str, Any]]) -> dict[str, Any]:
+def fit_tool_output(results: list[dict[str, Any]]) -> dict[str, Any]:
     output: dict[str, Any] = {"ok": True, "results": results}
-    if _serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES:
+    if serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES:
         return output
 
     # Keep all ranked result metadata when possible, then spend the remaining budget on
@@ -102,14 +102,14 @@ def _fit_tool_output(results: list[dict[str, Any]]) -> dict[str, Any]:
     original_highlights = [list(result["highlights"]) for result in results]
     for result in results:
         result["highlights"] = []
-    while len(results) > 1 and _serialized_size(output) > EXA_TOOL_OUTPUT_MAX_BYTES:
+    while len(results) > 1 and serialized_size(output) > EXA_TOOL_OUTPUT_MAX_BYTES:
         results.pop()
         original_highlights.pop()
 
     for result, highlights in zip(results, original_highlights, strict=True):
         for highlight in highlights:
             result["highlights"].append(highlight)
-            if _serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES:
+            if serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES:
                 continue
             result["highlights"].pop()
 
@@ -118,9 +118,9 @@ def _fit_tool_output(results: list[dict[str, Any]]) -> dict[str, Any]:
             best = ""
             while low <= high:
                 midpoint = (low + high) // 2
-                candidate = _trim_at_word(highlight, midpoint)
+                candidate = trim_at_word(highlight, midpoint)
                 result["highlights"].append(candidate)
-                fits = _serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES
+                fits = serialized_size(output) <= EXA_TOOL_OUTPUT_MAX_BYTES
                 result["highlights"].pop()
                 if fits:
                     best = candidate
@@ -208,9 +208,9 @@ class ExaSearchClient:
         normalized = [
             result
             for raw in raw_results[:EXA_SEARCH_RESULT_LIMIT]
-            if (result := _normalize_result(raw)) is not None
+            if (result := normalize_result(raw)) is not None
         ]
-        output = _fit_tool_output(normalized)
+        output = fit_tool_output(normalized)
         cost_data = payload.get("costDollars")
         cost = cost_data.get("total") if isinstance(cost_data, dict) else None
         return ExaSearchResult(
@@ -220,7 +220,7 @@ class ExaSearchClient:
                 payload.get("resolvedSearchType") or payload.get("searchType"), 100
             ),
             result_count=len(output["results"]),
-            output_bytes=_serialized_size(output),
+            output_bytes=serialized_size(output),
             cost_dollars=(
                 float(cost)
                 if isinstance(cost, int | float) and not isinstance(cost, bool)

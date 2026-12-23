@@ -242,9 +242,7 @@ class LiveBridge:
                     },
                 }
             )
-        web_search_enabled = bool(
-            self.settings.exa_api_key and self.settings.exa_api_key.get_secret_value().strip()
-        )
+        web_search_enabled = self.settings.web_search_enabled
         if not web_search_enabled:
             tools = [tool for tool in tools if tool["name"] != "search_web"]
 

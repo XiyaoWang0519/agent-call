@@ -49,7 +49,7 @@ Troubleshooting: [troubleshooting.md](troubleshooting.md).
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/)
 - A voice-enabled Twilio account (E.164 caller ID, outbound SIP, Conference Participant AMD)
 - An OpenAI project with Live SIP access and a webhook signing secret
-- Optional: an Exa API key for in-call web search. Leave it blank to disable search.
+- Optional: an Exa API key for in-call web search. Leave it blank to disable search, or set `SEARCH_PROVIDER=webrouter` to search without a key.
 - A stable public HTTPS origin for webhooks
 
 You do **not** need those accounts for dummy boot or for lint/tests.
@@ -294,6 +294,7 @@ See the [manual SIP canary guide](live-sip-canary.md). Those commands place a re
 - `LIVE_SESSION_CLOSE_TIMEOUT_SECONDS=15` bounds the wait for final usage; a timeout does not establish complete usage accounting.
 - `OPENAI_KEEPALIVE_EXPIRY_SECONDS=60` keeps the control-plane TLS connection reusable between sporadic calls; only set it to a bounded 5–300 second value.
 - The voice model can call `search_web` for current or uncertain facts. The application fixes Exa Search to `type=auto`, 10 results, moderation, and token-efficient highlights, with a three-second wall-clock deadline controlled by `EXA_SEARCH_TIMEOUT_SECONDS`.
+- `SEARCH_PROVIDER=webrouter` replaces Exa with [WebRouter](https://github.com/Nimbleway/webrouter), which needs no key. Each query goes to one keyless service at a time (currently Nimble, You.com, Exa, Parallel, Keenable; Tavily joins after Nimble when the deadline is raised to 5 seconds or more) and moves to the next if one fails or takes more than a third of the deadline. The same deadline and output limit apply. Unlike the Exa path, it does not request result moderation. These searches are not counted in `exa_search_count`. The default is `exa`.
 - Locked dependency versions live in `uv.lock` (authoritative).
 
 ## API/schema decisions
