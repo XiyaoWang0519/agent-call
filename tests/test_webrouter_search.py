@@ -135,8 +135,9 @@ async def test_webrouter_client_never_reads_provider_keys_and_closes_its_router(
         return owned
 
     monkeypatch.setattr("app.webrouter_search.AsyncWebRouter", build)
+    settings.exa_search_timeout_seconds = 6.0
     await WebRouterSearchClient(settings).close()
-    assert created == [{"use_environment": False}]
+    assert created == [{"use_environment": False, "hop_timeout": 2.0}]
     assert owned.closed is True
 
     injected = FakeRouter()

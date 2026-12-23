@@ -185,7 +185,9 @@ def _collect(*, public_url: str | None = None) -> dict[str, str]:
     )
     values["ALLOWED_AGENT_USER_ID"] = "owner"
     values["EXA_API_KEY"] = _ask(
-        "Exa API key (optional; Enter disables web search)", secret=True, optional=True
+        "Exa API key (optional; Enter disables web search unless SEARCH_PROVIDER=webrouter is set)",
+        secret=True,
+        optional=True,
     )
     print("Choose a sufficiently long owner login phrase for the browser connector.")
     while True:

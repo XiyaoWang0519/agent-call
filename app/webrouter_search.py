@@ -28,7 +28,11 @@ class WebRouterSearchClient:
         self._timeout_seconds = settings.exa_search_timeout_seconds
         self._owns_router = router is None
         # use_environment=False: never pick up provider keys from this process.
-        self._router = router or AsyncWebRouter(use_environment=False)
+        # hop_timeout: a service that hangs may use a third of the deadline, so the
+        # next ones still have time to answer.
+        self._router = router or AsyncWebRouter(
+            use_environment=False, hop_timeout=self._timeout_seconds / 3
+        )
 
     async def close(self) -> None:
         if self._owns_router:

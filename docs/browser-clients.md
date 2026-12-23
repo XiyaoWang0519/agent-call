@@ -3,7 +3,8 @@
 Agent Call's first release targets ChatGPT Work and Claude web.
 They connect to the same self-hosted server over Streamable HTTP with OAuth 2.1.
 This is a single-owner service: use your own Twilio/OpenAI accounts and deployment.
-Exa is optional; without it, the voice agent has no web-search tool.
+Exa is optional; without it, the voice agent has no web-search tool unless you set
+`SEARCH_PROVIDER=webrouter`.
 
 Running the installed package on your computer? See [local browser setup](local-browser-setup.md)
 for the required HTTPS tunnel and the distinction between Fly and local-package verification.
